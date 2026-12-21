@@ -1,7 +1,7 @@
 #Jurkat decay rates from bakR/GRAND-SLAM kdeg tables
 #makes Figs. 4B, 4C and S4B
 
-setwd("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/RNA_seq_Jurkats/bakR_isaac/")
+setwd("")
 library(tidyverse)
 
 
@@ -16,7 +16,7 @@ H1WT <- kdeg$H1WT; H1pA <- kdeg$H1pA; H2WT <- kdeg$H2WT; H2pA <- kdeg$H2pA
 
 
 # PUM targets
-PUM <- read.csv("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/PUM_targets.csv") |>
+PUM <- read.csv("PUM_targets.csv") |>
   filter(!is.na(names)) |> distinct(names, .keep_all = TRUE)
 
 clip <- toupper(PUM$names[PUM$target_CLIP == "yes"])   #393 PUM targets
@@ -27,8 +27,7 @@ flag_PUM <- function(d, l2fc_col) {
   d$XF <- toupper(d$XF)
   d$target_CLIP <- ifelse(d$XF %in% clip, "yes", "no")
   d$L2FC <- d[[l2fc_col]]
-  d
-}
+  d}
 
 
 #each HSUR variant against EV
@@ -105,7 +104,7 @@ print(figs, row.names = FALSE, digits = 4)
 write.csv(figs, "kdeg_figure_stats_all_contrasts.csv", row.names = FALSE)
 
 
-A4 <- "~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/RNA_seq_Jurkats/analysis4/"
+A4 <- ""
 
 ss1 <- read.csv(paste0(A4, "H1WTvspA.csv"))
 ss1 <- ss1[!is.na(ss1$hgnc_symbol) & ss1$hgnc_symbol != "" & ss1$baseMean >= 5, ]

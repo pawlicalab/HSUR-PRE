@@ -2,7 +2,7 @@
 #makes Figs. 2A, 2B, 2C, 2D, S2A, S2B, S2C, S2F, 4A, S4A, S4C and Table S2
 rm(list = ls())
 graphics.off()
-setwd("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/RNA_seq_Jurkats/analysis4/")
+setwd("")
 
 
 library(DESeq2)
@@ -20,7 +20,7 @@ library(writexl)
 set.seed(123)
 # read raw counts
 
-files <- list.files(path = "~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/RNA_seq_Jurkats/analysis4/", pattern = "*exon.txt$")
+files <- list.files(path = "", pattern = "*exon.txt$")
 x <- sapply(files, read.delim, header =FALSE, row.names ="V1", colClasses=c(NA,"NULL","NULL","NULL", "NULL", "NULL", NA), simplify=FALSE) %>% bind_cols(.id=NULL)
 Colnames <- as.vector(t(x[2,]))
 Colnames <- as.character(Colnames)
@@ -32,7 +32,7 @@ x <- as.matrix(x)
 storage.mode(x) <- "integer"
 
 
-annotEnsembl <- read.delim("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/RNA_seq_Jurkats/analyis/annotEnsembl.csv", sep="," , colClasses=c("character","character"))
+annotEnsembl <- read.delim("annotEnsembl.csv", sep="," , colClasses=c("character","character"))
 annotEnsembl <- annotEnsembl %>%
   distinct(ensembl_gene_id, .keep_all = TRUE)
 
@@ -69,8 +69,8 @@ H1PmvsEV <- make_table(shrunk("H1pA", "EV"))
 H2PmvsEV <- make_table(shrunk("H2pA", "EV"))
 
 #the two WT-vs-Pm abundance tables Jurkat_bakR.R reads for Fig. 4C
-write.csv(H1WTvsPm, "H1WTvspA_normal.csv", row.names = FALSE)
-write.csv(H2WTvsPm, "H2WTvspA_normal.csv", row.names = FALSE)
+write.csv(H1WTvsPm, "H1WTvspA.csv", row.names = FALSE)
+write.csv(H2WTvsPm, "H2WTvspA.csv", row.names = FALSE)
 
 fc_cols <- function(res, label) {
   out <- dplyr::select(res, ensembl_gene_id, log2FoldChange, padj)
@@ -79,7 +79,7 @@ fc_cols <- function(res, label) {
 
 
 #PUM targets; target_CLIP comes from the file, do not redefine
-PUM_targets <- read.delim("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/PUM_targets.csv", sep=",")
+PUM_targets <- read.delim("PUM_targets.csv", sep=",")
 PUM_targets <- PUM_targets %>%
   filter(!is.na(names)) %>%
   distinct(names, .keep_all = TRUE)
@@ -153,8 +153,8 @@ toplot$common <- as.factor(overS - underS)
 toplot$combined_factor <- as.factor(as.numeric(as.character(toplot$threshold)) + as.numeric(as.character(toplot$common)))
 
 
-colvol <- c("blue","grey75", "orange", "red")
-legend_names <- c( "downregulated in H2WT vs Pm","", "upregulated in H2WT vs Pm", "upregulated also in H1WT vs Pm")
+colvol <- c("grey75", "orange", "red")
+legend_names <- c( "", "upregulated in H2WT vs Pm", "upregulated also in H1WT vs Pm")
 
 #MA plot: H2WT vs H2Pm, red = also up in H1WT vs H1Pm (Fig. 2B)
 g <- ggplot(data = toplot, 
@@ -295,9 +295,7 @@ msig <- function(coll) {
   if ("collection" %in% names(formals(msigdbr))) {
     msigdbr(species = "Homo sapiens", collection = coll)
   } else {
-    msigdbr(species = "Homo sapiens", category = coll)
-  }
-}
+    msigdbr(species = "Homo sapiens", category = coll)  }}
 
 msigdb_GO <- msig("C5")      #GO terms
 go_pathways <- msigdb_GO %>%
@@ -311,9 +309,7 @@ tcell_pathways <- immune_pathways[grep("TCELL", names(immune_pathways))]
 #keep the gene sets with more than 5 of their genes measured in this dataset
 trim_pathways <- function(pathways, genes) {
   pathways <- lapply(pathways, intersect, genes)
-  pathways[lengths(pathways) > 5]
-}
-
+  pathways[lengths(pathways) > 5]}
 
 run_GSEA <- function(dat, pathways) {
   ranking <- dat %>% filter(hgnc_symbol != "") %>%  distinct(hgnc_symbol, .keep_all = TRUE)
@@ -330,8 +326,7 @@ run_GSEA <- function(dat, pathways) {
   GSEA <- filter(GSEA, GSEA$pval < 0.05)
   GSEA <- GSEA %>%
     mutate(across(where(is.list), ~ sapply(., toString)))
-  return(GSEA)
-}
+  return(GSEA)}
 
 #rank all genes by log2FC, run fgsea, keep p < 0.05
 set.seed(123)
@@ -425,8 +420,7 @@ chosen <- c(
   "GSE26928_NAIVE_VS_EFF_MEMORY_CD4_TCELL_DN",
   "GOLDRATH_NAIVE_VS_MEMORY_CD8_TCELL_DN",
   "GSE9650_NAIVE_VS_MEMORY_CD8_TCELL_DN",
-  "KAECH_NAIVE_VS_MEMORY_CD8_TCELL_DN"
-)
+  "KAECH_NAIVE_VS_MEMORY_CD8_TCELL_DN")
 
 sel <- WTsvspAs_tcell %>% filter(pathway %in% chosen)
 
@@ -438,8 +432,8 @@ pretty_name <- function(p) {
   body <- gsub("Cd4", "CD4", body)
   body <- gsub("Cd8", "CD8", body)
   body <- gsub("Tcell", "T cell", body)
-  paste0(body, " (", series, ")")
-}
+  paste0(body, " (", series, ")")}
+
 sel$label <- sapply(sel$pathway, pretty_name)
 
 sel <- sel %>%
@@ -451,8 +445,7 @@ sel_long <- sel %>%
     Condition  = factor(cond, levels=c("padj.x","padj.y"),
                         labels=c("H1WT vs Pm","H2WT vs Pm")),
     log10padj  = -log10(padj),
-    label      = factor(label, levels = unique(sel$label[order(sel$rank.xy, decreasing=TRUE)]))
-  )
+    label      = factor(label, levels = unique(sel$label[order(sel$rank.xy, decreasing=TRUE)])) )
 
 #naive vs memory T-cell signatures (Fig. S2F)
 p <- ggplot(sel_long, aes(x = label, y = log10padj, fill = Condition)) +
@@ -488,21 +481,20 @@ combined_EV <- H1WTvsEV %>%
 combined_EV_sig <- combined_EV %>% 
   filter((abs(H1WT.logFC) >= 0.85 & H1WT.PValue < 0.05) | (abs(H1pA.logFC) >= 0.85 & H1pA.PValue < 0.05) | (abs(H2WT.logFC) >= 0.85 & H2WT.PValue < 0.05) | (abs(H2pA.logFC) >= 0.85 & H2pA.PValue < 0.05)) #select genes changing in any condition
 
-combined_EV_sig_increasing <- combined_EV_sig %>%
-  filter(((H1WT.logFC > H1pA.logFC) & (H2WT.logFC > H2pA.logFC)))%>%
-  filter(((H1WT.logFC > 0) & (H2WT.logFC > 0))) 
-
 
 # get protein coding genes
 combined_EV_sig_protein <- dplyr::filter(combined_EV_sig, str_detect(combined_EV_sig$biotype, "protein" ))
 
-#the 49.5% quoted for Fig. 2A and in the Discussion
-
-100 * nrow(combined_EV_sig_increasing) / nrow(combined_EV_sig)
-100 * nrow(dplyr::filter(combined_EV_sig_increasing, str_detect(biotype, "protein"))) / nrow(combined_EV_sig_protein)
-
-
 heatmap_data <- combined_EV_sig_protein %>% dplyr::filter(gene != "")
+
+#red in the figure: up with both WTs and higher than the matching Pm
+combined_EV_sig_increasing <- heatmap_data %>%
+  filter(((H1WT.logFC > H1pA.logFC) & (H2WT.logFC > H2pA.logFC))) %>%
+  filter(((H1WT.logFC > 0) & (H2WT.logFC > 0)))
+cat(sprintf("Fig. 2A: %d genes, %d red (%.1f%%)\n",
+            nrow(heatmap_data), nrow(combined_EV_sig_increasing),
+            100 * nrow(combined_EV_sig_increasing) / nrow(heatmap_data)))
+
 FC <- dplyr::select(heatmap_data, gene,
                     H1WT = H1WT.logFC, H1pA = H1pA.logFC,
                     H2WT = H2WT.logFC, H2pA = H2pA.logFC)
@@ -546,7 +538,6 @@ ggplot(abundance_melt, aes(variable, gene)) +
   scale_fill_gradient2(low = "yellow", high = "darkgreen", name="logBaseMean",
                        limits=c(0,13))
 #ggsave(paste("basemean_heatmap_FC06.pdf"), height =4, width = 2)  
-BM <- 5
 
 
 #one ECDF per contrast; returns the numbers so they can be collected below
@@ -583,8 +574,17 @@ ecdf_plot <- function(d, contrast, key, prefix) {
   ggsave(file, g, height = 5, width = 4)
   print(g)
 
-  data.frame(contrast, set = key, n_tgt = sum(d$group == "yes"), ratio, p, file)
-}
+  data.frame(contrast, set = key, n_tgt = sum(d$group == "yes"), ratio, p, file)}
+
+
+
+
+
+
+
+
+
+
 
 #the protein-coding, expressed transcripts each ECDF is drawn from
 ecdf_data <- function(dat) {
@@ -592,7 +592,7 @@ ecdf_data <- function(dat) {
     filter(gene_biotype == "protein_coding") %>%
     left_join(PUM_targets, by = c("hgnc_symbol" = "names")) %>%
     filter(!is.na(log2FoldChange), !is.na(hgnc_symbol),
-           hgnc_symbol != "", baseMean >= BM) %>%
+           hgnc_symbol != "", baseMean >= 5) %>%
     distinct(hgnc_symbol, .keep_all = TRUE)
   d$target_CLIP <- ifelse(is.na(d$target_CLIP), "no", d$target_CLIP)
   d$FC <- 2^d$log2FoldChange
@@ -603,8 +603,7 @@ ecdf_data <- function(dat) {
 PUM_ecdf <- function(dat, contrast) {
   d <- ecdf_data(dat)
   d$group <- d$target_CLIP
-  ecdf_plot(d, contrast, "PUM targets", "CLIP")
-}
+  ecdf_plot(d, contrast, "PUM targets", "CLIP")}
 
 
 pum1 <- PUM_ecdf(H1WTvsPm, "H1WT vs H1Pm")
@@ -617,11 +616,11 @@ pum6 <- PUM_ecdf(H2PmvsEV, "H2Pm vs EV")
 pum_res <- rbind(pum1, pum2, pum3, pum4, pum5, pum6)
 pum_res$p.adj <- p.adjust(pum_res$p, method = "BH")
 print(pum_res, row.names = FALSE, digits = 4)
-write.csv(pum_res, "PUM_target_effect_all_contrasts.csv", row.names = FALSE)
+#write.csv(pum_res, "PUM_target_effect_all_contrasts.csv", row.names = FALSE)
 
 
 #miR-27a targets, miRTarBase 7/2024 (strong evidence only)
-miRNAs <- read.delim("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/RNA_seq_Jurkats/analyis/hsa_MTI_.csv", sep = ",")
+miRNAs <- read.delim("hsa_MTI_.csv", sep = ",")
 miRNAs <- miRNAs %>%
   filter(!grepl("Non", Support.Type), !grepl("Weak", Support.Type)) %>%
   dplyr::select(2, 4) %>%
@@ -673,8 +672,8 @@ mir27_ecdf(H1PmvsEV, "H1Pm vs EV")
 
 #HSUR1- and HSUR2-bound transcripts (Fig. S2C)
 #HSUR1/2-bound transcripts, iRICC (used for Fig. S2C)
-HSUR1_targets <- unique(read.csv("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/HSUR1_iRICC_targets_NAR2026.csv")$gene_name)
-HSUR2_targets <- unique(read.csv("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/HSUR2_iRICC_targets_eLife2019.csv")$Gene.name)
+HSUR1_targets <- unique(read.csv("HSUR1_iRICC_targets_NAR2026.csv")$gene_name)
+HSUR2_targets <- unique(read.csv("HSUR2_iRICC_targets_eLife2019.csv")$Gene.name)
 
 HSUR_ecdf <- function(dat, contrast, targets, key) {
   d <- ecdf_data(dat)
@@ -692,7 +691,7 @@ h6 <- HSUR_ecdf(H2PmvsEV, "H2Pm vs EV",   HSUR2_targets, "HSUR2 targets")
 print(rbind(h1, h2, h3, h4, h5, h6), row.names = FALSE, digits = 4)
 
 
-#PUM vs miR-27a separability (Fig. S4C, Table S2)
+#PUM vs miR-27a  (Fig. S4C, Table S2)
 sep_table <- function(dat, contrast) {
   d <- dplyr::select(dat, matches(c("hgnc_symbol","log2Fold","padj","base","bio"))) %>%
     filter(gene_biotype == "protein_coding") %>%
@@ -726,6 +725,6 @@ sep_jurkat <- rbind(sep_table(H1WTvsPm, "H1WT vs H1Pm"),
                     sep_table(H2WTvsPm, "H2WT vs H2Pm"))
 sep_jurkat
 
-write_xlsx(sep_jurkat, "TableS2_Jurkat.xlsx")
+#write_xlsx(sep_jurkat, "TableS2_Jurkat.xlsx")
 
 

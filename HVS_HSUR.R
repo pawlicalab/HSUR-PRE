@@ -2,7 +2,7 @@
 #makes Figs. 6B, 6C, 6D, S6B, S6C, S6D, S6E and S6F
 rm(list = ls())
 graphics.off()
-setwd("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/HVS_rescues/")
+setwd("")
 
 
 library(DESeq2)
@@ -16,7 +16,7 @@ set.seed(123)
 # read raw counts
 
 
-y <- read.csv("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/HVS_rescues/marmoset_counts.csv", sep = ",")
+y <- read.csv("marmoset_counts.csv", sep = ",")
 
 rownames(y) <- y$X
 y <- y[, -1]                        
@@ -100,7 +100,7 @@ H1PmvsEV <- make_table(shrunk("H1pA", "EV"))
 
 
 #PUM targets
-PUM_targets <- read.delim("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/PUM_targets.csv", sep=",")
+PUM_targets <- read.delim("PUM_targets.csv", sep=",")
 PUM_targets <- PUM_targets %>%
   filter(!is.na(names)) %>%
   distinct(names, .keep_all = TRUE)
@@ -212,7 +212,7 @@ PUM_ecdf(H1WTvsPm, "target_CLIP", "PUM targets", "H1WT vs H1Pm")
 
 
 #miR-27a targets from miRTarBase (Figs. 6B, S6B)
-miRNAs <- read.delim("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/RNA_seq_Jurkats/analyis/hsa_MTI_.csv", sep=",")
+miRNAs <- read.delim("hsa_MTI_.csv", sep=",")
 miRNAs <- miRNAs %>%
   filter(!grepl("Non", Support.Type), !grepl("Weak", Support.Type)) %>%
   dplyr::select(2, 4) %>%
@@ -266,7 +266,7 @@ mir27_ecdf(H1PmvsEV, "H1Pm vs EV")
 
 
 #HSUR1-bound transcripts, Gorbea 2026 iRICC (Figs. 6D, S6D)
-H1bind <- read.csv("~/Library/Mobile Documents/com~apple~CloudDocs/Documents_shared_iMac/MSSM/SCIENCE/pumilio/Pumilio_hsur/HSUR1_binders_NAR2026.csv", sep = ",")
+H1bind <- read.csv("HSUR1_binders_NAR2026.csv", sep = ",")
 
 H1bind_u <- H1bind %>%
   group_by(gene_name) %>%
